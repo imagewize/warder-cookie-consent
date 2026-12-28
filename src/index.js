@@ -219,6 +219,14 @@ const defaultConfig = {
     }
 };
 
+// Tracking cookies are usually set at '/', while the consent cookie is scoped
+// to the site's own path. Without an explicit path the library deletes with the
+// consent cookie's path and misses them, so list each cookie once per path.
+function withCookiePaths(cookies, sitePath) {
+    const paths = [...new Set(['/', sitePath || '/'])];
+    return cookies.flatMap(cookie => paths.map(path => ({ ...cookie, path })));
+}
+
 // Create configuration with WordPress settings
 function createConfigFromSettings(defaultConfig, wpSettings) {
     // Start with a deep clone of the default config to avoid mutations
@@ -272,7 +280,7 @@ function createConfigFromSettings(defaultConfig, wpSettings) {
                 // Set up cookie auto-clearing
                 if (category.cookies && category.cookies.length > 0) {
                     config.categories[categoryId].autoClear = {
-                        cookies: category.cookies.map(cookie => {
+                        cookies: withCookiePaths(category.cookies.map(cookie => {
                             // Handle regex patterns for cookie names
                             if (cookie.is_regex && cookie.name.startsWith('/') && cookie.name.includes('/')) {
                                 try {
@@ -286,7 +294,7 @@ function createConfigFromSettings(defaultConfig, wpSettings) {
                             } else {
                                 return { name: cookie.name };
                             }
-                        })
+                        }), config.cookie.path)
                     };
                 }
 
