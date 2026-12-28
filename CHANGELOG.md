@@ -2,6 +2,11 @@
 
 All notable changes to Warder Cookie Consent are documented here.
 
+## [2.3.6] - 2026-12-28
+
+### Fixed
+- On a site whose home URL has a path (subdirectory multisite, or a single site in a subfolder), withdrawing consent did not delete tracking cookies set at `/`, such as WooCommerce's `sbjs_*`. Since 2.2.1 the consent cookie is scoped to the site path, and cookie clearing inherited that path. Each configured cookie is now cleared at both `/` and the site path. Root and subdomain installs were not affected.
+
 ## [2.3.5] - 2026-11-26
 
 ### Changed
